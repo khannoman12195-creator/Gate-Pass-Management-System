@@ -1,0 +1,270 @@
+{% extends "base.html" %}
+
+{% block title %}Pass Details - GPMS{% endblock %}
+
+{% block content %}
+<div class="dashboard-container py-4">
+    <div class="container-fluid">
+        <div class="row mb-4">
+            <div class="col-12">
+                <h1 class="page-title">
+                    <i class="fas fa-info-circle"></i> Pass Details #{{ gate_pass.id }}
+                </h1>
+            </div>
+        </div>
+        
+        <div class="row">
+            <div class="col-lg-8">
+                <!-- Pass Information -->
+                <div class="card mb-4">
+                    <div class="card-header">
+                        <h5 class="mb-0">Pass Information</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <label class="form-label fw-bold">Pass Type</label>
+                                <p>
+                                    <span class="badge" style="background-color: {% if gate_pass.pass_type == 'employee' %}#667eea{% elif gate_pass.pass_type == 'visitor' %}#f5576c{% else %}#43e97b{% endif %}">
+                                        {{ gate_pass.pass_type|capitalize }}
+                                    </span>
+                                </p>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label fw-bold">Status</label>
+                                <p>
+                                    <span class="badge" style="background-color: {% if gate_pass.status == 'pending' %}#ffc107{% elif gate_pass.status == 'approved' %}#28a745{% elif gate_pass.status == 'rejected' %}#dc3545{% elif gate_pass.status == 'checked_in' %}#17a2b8{% else %}#6c757d{% endif %}">
+                                        {{ gate_pass.status|capitalize }}
+                                    </span>
+                                </p>
+                            </div>
+                        </div>
+                        
+                        <div class="row mb-3">
+                            <div class="col-md-4">
+                                <label class="form-label fw-bold">Visit Date</label>
+                                <p>{{ gate_pass.visit_date.strftime('%Y-%m-%d') }}</p>
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label fw-bold">Expected Check-In</label>
+                                <p>{{ gate_pass.expected_in.strftime('%H:%M') }}</p>
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label fw-bold">Expected Check-Out</label>
+                                <p>{{ gate_pass.expected_out.strftime('%H:%M') }}</p>
+                            </div>
+                        </div>
+                        
+                        <div class="row">
+                            <div class="col-12">
+                                <label class="form-label fw-bold">Purpose of Visit</label>
+                                <p class="text-pre-wrap">{{ gate_pass.purpose }}</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Check-In/Out History -->
+                <div class="card">
+                    <div class="card-header">
+                        <h5 class="mb-0">Check-In/Check-Out Logs</h5>
+                    </div>
+                    <div class="card-body">
+                        {% if logs %}
+                            {% for log in logs %}
+                                <div class="log-entry">
+                                    <div class="log-time">
+                                        {% if log.check_in_time %}
+                                            <strong>Check-In:</strong> {{ log.check_in_time.strftime('%Y-%m-%d %H:%M:%S') }}
+                                        {% endif %}
+                                        {% if log.check_out_time %}
+                                            <br><strong>Check-Out:</strong> {{ log.check_out_time.strftime('%Y-%m-%d %H:%M:%S') }}
+                                        {% endif %}
+                                    </div>
+                                    <div class="log-verified">
+                                        <i class="fas fa-check-circle"></i> {{ log.security_staff.name }}
+                                    </div>
+                                </div>
+                            {% endfor %}
+                        {% else %}
+                            <p class="text-muted mb-0">No check-in/out logs yet.</p>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-lg-4">
+                <!-- Debug Info (remove in production) -->
+                <div style="background: #f0f0f0; padding: 10px; border-radius: 5px; margin-bottom: 15px; font-size: 12px;">
+                    <p style="margin: 0;"><strong>DEBUG:</strong> Status: <code>{{ gate_pass.status }}</code></p>
+                    <p style="margin: 5px 0 0 0;"><strong>QR Path:</strong> <code>{{ gate_pass.qr_code_path or 'None' }}</code></p>
+                    <p style="margin: 5px 0 0 0;"><strong>Pass Code:</strong> <code>{{ gate_pass.pass_code or 'N/A' }}</code></p>
+                </div>
+                
+                <!-- QR Code -->
+                {% if gate_pass.status == 'approved' and gate_pass.qr_code_path %}
+                <div class="card mb-4">
+                    <div class="card-header">
+                        <h5 class="mb-0">Your QR Code</h5>
+                    </div>
+                    <div class="card-body text-center">
+                        <div style="background: white; padding: 15px; border-radius: 8px;">
+                            <img src="{{ url_for('user.get_qr_code', pass_id=gate_pass.id) }}" alt="QR Code" class="img-fluid" style="max-width: 250px;">
+                        </div>
+                        <div class="mt-3">
+                            <p class="text-muted small mb-2">Show this QR code at the gate</p>
+                            <a href="{{ url_for('user.download_qr', pass_id=gate_pass.id) }}" class="btn btn-success w-100">
+                                <i class="fas fa-download"></i> Download QR Code
+                            </a>
+                        </div>
+                    </div>
+                </div>
+                {% elif gate_pass.status == 'approved' and not gate_pass.qr_code_path %}
+                <div class="alert alert-warning" role="alert">
+                    <strong>QR Code Pending:</strong> Your pass is approved but the QR code is still being generated. Please refresh the page in a moment.
+                </div>
+                {% else %}
+                <div class="alert alert-info" role="alert">
+                    <strong>QR Code Available:</strong> Once your pass is approved by an administrator, your QR code will appear here.
+                </div>
+                {% endif %}
+                
+                <!-- Status Timeline -->
+                <div class="card mb-4">
+                    <div class="card-header">
+                        <h5 class="mb-0">Status Timeline</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="timeline">
+                            <div class="timeline-item {% if gate_pass.status != 'pending' %}completed{% endif %}">
+                                <i class="fas fa-circle-notch"></i>
+                                <span>Requested</span>
+                                <p class="text-muted small">{{ gate_pass.created_at.strftime('%Y-%m-%d %H:%M') }}</p>
+                            </div>
+                            
+                            <div class="timeline-item {% if gate_pass.status in ['approved', 'rejected', 'checked_in', 'checked_out'] %}completed{% endif %}">
+                                <i class="fas fa-circle-notch"></i>
+                                <span>{% if gate_pass.status == 'rejected' %}Rejected{% else %}Approved{% endif %}</span>
+                                {% if gate_pass.approval_date %}
+                                    <p class="text-muted small">{{ gate_pass.approval_date.strftime('%Y-%m-%d %H:%M') }}</p>
+                                {% endif %}
+                            </div>
+                            
+                            <div class="timeline-item {% if gate_pass.status in ['checked_in', 'checked_out'] %}completed{% endif %}">
+                                <i class="fas fa-circle-notch"></i>
+                                <span>Checked In</span>
+                                {% if logs and logs[0].check_in_time %}
+                                    <p class="text-muted small">{{ logs[0].check_in_time.strftime('%Y-%m-%d %H:%M') }}</p>
+                                {% endif %}
+                            </div>
+                            
+                            <div class="timeline-item {% if gate_pass.status == 'checked_out' %}completed{% endif %}">
+                                <i class="fas fa-circle-notch"></i>
+                                <span>Checked Out</span>
+                                {% if logs and logs[0].check_out_time %}
+                                    <p class="text-muted small">{{ logs[0].check_out_time.strftime('%Y-%m-%d %H:%M') }}</p>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Actions -->
+                {% if gate_pass.status in ['pending', 'approved'] %}
+                <div class="card">
+                    <div class="card-header">
+                        <h5 class="mb-0">Actions</h5>
+                    </div>
+                    <div class="card-body">
+                        <form action="{{ url_for('user.cancel_pass', pass_id=gate_pass.id) }}" method="POST">
+                            <button type="submit" class="btn btn-warning w-100" onclick="return confirm('Cancel this pass?')">
+                                <i class="fas fa-times-circle"></i> Cancel Pass
+                            </button>
+                        </form>
+                    </div>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+        
+        <div class="row mt-4">
+            <div class="col-12">
+                <a href="{{ url_for('user.my_passes') }}" class="btn btn-outline-secondary">
+                    <i class="fas fa-arrow-left"></i> Back to My Passes
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.text-pre-wrap {
+    white-space: pre-wrap;
+    word-wrap: break-word;
+}
+
+.log-entry {
+    display: flex;
+    justify-content: space-between;
+    padding: 15px;
+    background: #f8f9fa;
+    border-radius: 8px;
+    margin-bottom: 10px;
+}
+
+.log-entry:last-child {
+    margin-bottom: 0;
+}
+
+.log-time {
+    align-self: center;
+    color: #333;
+    font-size: 0.9rem;
+}
+
+.log-verified {
+    color: #28a745;
+    font-weight: bold;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+}
+
+.timeline {
+    position: relative;
+    padding-left: 30px;
+}
+
+.timeline::before {
+    content: '';
+    position: absolute;
+    left: 12px;
+    top: 20px;
+    bottom: 0;
+    width: 2px;
+    background: #e0e0e0;
+}
+
+.timeline-item {
+    position: relative;
+    margin-bottom: 20px;
+    padding-bottom: 15px;
+}
+
+.timeline-item i {
+    position: absolute;
+    left: -28px;
+    color: #ccc;
+    font-size: 0.8rem;
+}
+
+.timeline-item.completed i {
+    color: #28a745;
+}
+
+.timeline-item span {
+    font-weight: bold;
+    color: #333;
+}
+</style>
+{% endblock %}

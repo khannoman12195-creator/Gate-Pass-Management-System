@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}GPMS - Gate Pass Management System{% endblock %}</title>
+    
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    {% block extra_css %}{% endblock %}
+</head>
+<body>
+    {% if current_user.is_authenticated %}
+        <!-- Navigation Sidebar -->
+        <nav class="navbar-sidebar">
+            <div class="sidebar-header">
+                <h3 class="sidebar-title">
+                    <i class="fas fa-shield-alt"></i> GPMS
+                </h3>
+                <p class="sidebar-subtitle">Gate Pass Management</p>
+            </div>
+            
+            <ul class="nav flex-column sidebar-nav">
+                {% if current_user.is_admin() %}
+                    <li class="nav-item">
+                        <a class="nav-link" href="{{ url_for('admin.admin_dashboard') }}">
+                            <i class="fas fa-chart-pie"></i> Dashboard
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{{ url_for('admin.manage_passes') }}">
+                            <i class="fas fa-ticket-alt"></i> Manage Passes
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{{ url_for('admin.manage_security') }}">
+                            <i class="fas fa-users-cog"></i> Security Staff
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{{ url_for('admin.manage_users') }}">
+                            <i class="fas fa-users"></i> Manage Users
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{{ url_for('admin.manage_departments') }}">
+                            <i class="fas fa-building"></i> Departments
+                        </a>
+                    </li>
+                    <li class="nav-divider"></li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{{ url_for('admin.daily_report') }}">
+                            <i class="fas fa-file-alt"></i> Daily Report
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{{ url_for('admin.monthly_report') }}">
+                            <i class="fas fa-calendar-alt"></i> Monthly Report
+                        </a>
+                    </li>
+                
+                {% elif current_user.is_security() %}
+                    <li class="nav-item">
+                        <a class="nav-link" href="{{ url_for('security.security_dashboard') }}">
+                            <i class="fas fa-chart-pie"></i> Dashboard
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{{ url_for('security.check_in') }}">
+                            <i class="fas fa-sign-in-alt"></i> Check-In
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{{ url_for('security.check_out') }}">
+                            <i class="fas fa-sign-out-alt"></i> Check-Out
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{{ url_for('security.currently_inside') }}">
+                            <i class="fas fa-users"></i> Currently Inside
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{{ url_for('security.today_logs') }}">
+                            <i class="fas fa-file-alt"></i> Today's Logs
+                        </a>
+                    </li>
+                
+                {% else %}
+                    <li class="nav-item">
+                        <a class="nav-link" href="{{ url_for('user.user_dashboard') }}">
+                            <i class="fas fa-chart-pie"></i> Dashboard
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{{ url_for('user.request_pass') }}">
+                            <i class="fas fa-plus-circle"></i> Request Pass
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{{ url_for('user.my_passes') }}">
+                            <i class="fas fa-ticket-alt"></i> My Passes
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{{ url_for('user.history') }}">
+                            <i class="fas fa-history"></i> History
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{{ url_for('user.statistics') }}">
+                            <i class="fas fa-bar-chart"></i> Statistics
+                        </a>
+                    </li>
+                {% endif %}
+                
+                <li class="nav-divider"></li>
+                <li class="nav-item">
+                    <a class="nav-link" href="{{ url_for('user.profile') }}">
+                        <i class="fas fa-user-circle"></i> Profile
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link text-danger" href="{{ url_for('auth.logout') }}">
+                        <i class="fas fa-sign-out-alt"></i> Logout
+                    </a>
+                </li>
+            </ul>
+        </nav>
+        
+        <!-- Top Navigation -->
+        <nav class="navbar navbar-expand-lg navbar-dark top-navbar">
+            <div class="container-fluid">
+                <button class="navbar-toggler sidebar-toggler" type="button">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+                
+                <div class="navbar-collapse" id="navbarNav">
+                    <span class="navbar-text ms-auto">
+                        <i class="fas fa-user-circle"></i>
+                        <strong>{{ current_user.full_name }}</strong>
+                        <small class="text-muted ms-2">{{ current_user.role|capitalize }}</small>
+                    </span>
+                </div>
+            </div>
+        </nav>
+    {% endif %}
+    
+    <!-- Main Content -->
+    <main class="{% if current_user.is_authenticated %}main-content{% else %}full-width{% endif %}">
+        <!-- Flash Messages -->
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                <div class="container-fluid mt-4">
+                    {% for category, message in messages %}
+                        <div class="alert alert-{% if category == 'error' %}danger{% else %}{{ category }}{% endif %} alert-dismissible fade show" role="alert">
+                            {% if category == 'success' %}<i class="fas fa-check-circle"></i>{% elif category == 'danger' %}<i class="fas fa-exclamation-circle"></i>{% elif category == 'warning' %}<i class="fas fa-exclamation-triangle"></i>{% else %}<i class="fas fa-info-circle"></i>{% endif %}
+                            {{ message }}
+                            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                        </div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+        {% endwith %}
+        
+        <!-- Page Content -->
+        {% block content %}{% endblock %}
+    </main>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@3.9.1/dist/chart.min.js"></script>
+    <!-- Custom JS -->
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

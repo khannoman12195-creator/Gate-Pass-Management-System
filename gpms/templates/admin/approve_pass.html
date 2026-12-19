@@ -1,0 +1,151 @@
+{% extends "base.html" %}
+
+{% block title %}Approve Pass - GPMS{% endblock %}
+
+{% block content %}
+<div class="dashboard-container py-4">
+    <div class="container-fluid">
+        <div class="row mb-4">
+            <div class="col-12">
+                <h1 class="page-title">
+                    <i class="fas fa-clipboard-check"></i> Approve/Reject Pass #{{ gate_pass.id }}
+                </h1>
+            </div>
+        </div>
+        
+        <div class="row">
+            <div class="col-lg-8">
+                <!-- Pass Details -->
+                <div class="card mb-4">
+                    <div class="card-header">
+                        <h5 class="mb-0">Pass Information</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <label class="form-label fw-bold">User Name</label>
+                                <p>{{ gate_pass.user.full_name }}</p>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label fw-bold">Email</label>
+                                <p>{{ gate_pass.user.email }}</p>
+                            </div>
+                        </div>
+                        
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <label class="form-label fw-bold">Pass Type</label>
+                                <p>
+                                    <span class="badge" style="background-color: {% if gate_pass.pass_type == 'employee' %}#667eea{% elif gate_pass.pass_type == 'visitor' %}#f5576c{% else %}#43e97b{% endif %}">
+                                        {{ gate_pass.pass_type|capitalize }}
+                                    </span>
+                                </p>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label fw-bold">Visit Date</label>
+                                <p>{{ gate_pass.visit_date.strftime('%Y-%m-%d') }}</p>
+                            </div>
+                        </div>
+                        
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <label class="form-label fw-bold">Expected Check-In</label>
+                                <p>{{ gate_pass.expected_in.strftime('%H:%M') }}</p>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label fw-bold">Expected Check-Out</label>
+                                <p>{{ gate_pass.expected_out.strftime('%H:%M') }}</p>
+                            </div>
+                        </div>
+                        
+                        <div class="row">
+                            <div class="col-12">
+                                <label class="form-label fw-bold">Purpose of Visit</label>
+                                <p class="text-pre-wrap">{{ gate_pass.purpose }}</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Approval Form -->
+                <div class="card">
+                    <div class="card-header bg-primary text-white">
+                        <h5 class="mb-0">Decision</h5>
+                    </div>
+                    <div class="card-body">
+                        <form method="POST">
+                            {{ form.hidden_tag() }}
+                            
+                            <div class="mb-3">
+                                <label class="form-label fw-bold">Approve or Reject?</label>
+                                <div name="status">
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="radio" name="status" id="approve" value="approved" onchange="updateForm()">
+                                        <label class="form-check-label" for="approve">
+                                            <i class="fas fa-check-circle"></i> Approve This Pass
+                                        </label>
+                                    </div>
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="radio" name="status" id="reject" value="rejected" onchange="updateForm()">
+                                        <label class="form-check-label" for="reject">
+                                            <i class="fas fa-times-circle"></i> Reject This Pass
+                                        </label>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="mb-3" id="rejection-reason" style="display: none;">
+                                {{ form.rejection_reason(class="form-control", placeholder="Reason for rejection (optional)", rows=3) }}
+                            </div>
+                            
+                            <div class="d-grid gap-2">
+                                <button type="submit" class="btn btn-lg btn-success">
+                                    <i class="fas fa-check"></i> Submit Decision
+                                </button>
+                                <a href="{{ url_for('admin.manage_passes') }}" class="btn btn-outline-secondary">
+                                    <i class="fas fa-arrow-left"></i> Cancel
+                                </a>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-lg-4">
+                <div class="card mb-4">
+                    <div class="card-header">
+                        <h5 class="mb-0">Request Details</h5>
+                    </div>
+                    <div class="card-body">
+                        <p>
+                            <strong>Created:</strong><br>
+                            {{ gate_pass.created_at.strftime('%Y-%m-%d %H:%M:%S') }}
+                        </p>
+                        <p class="mt-3">
+                            <strong>Department:</strong><br>
+                            {{ gate_pass.user.department.name if gate_pass.user.department else 'N/A' }}
+                        </p>
+                        <p class="mt-3">
+                            <strong>Status:</strong><br>
+                            <span class="badge badge-warning">{{ gate_pass.status|capitalize }}</span>
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+function updateForm() {
+    const rejectionReason = document.getElementById('rejection-reason');
+    const status = document.querySelector('input[name="status"]:checked');
+    
+    if (status && status.value === 'rejected') {
+        rejectionReason.style.display = 'block';
+    } else {
+        rejectionReason.style.display = 'none';
+    }
+}
+</script>
+{% endblock %}

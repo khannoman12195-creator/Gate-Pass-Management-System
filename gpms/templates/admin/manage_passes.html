@@ -1,0 +1,148 @@
+{% extends "base.html" %}
+
+{% block title %}Manage Passes - GPMS{% endblock %}
+
+{% block content %}
+<div class="dashboard-container py-4">
+    <div class="container-fluid">
+        <div class="row mb-4">
+            <div class="col-12">
+                <h1 class="page-title">
+                    <i class="fas fa-ticket-alt"></i> Manage Gate Passes
+                </h1>
+            </div>
+        </div>
+        
+        <!-- Filters -->
+        <div class="row mb-3">
+            <div class="col-12">
+                <div class="card">
+                    <div class="card-body">
+                        <form method="GET" class="row g-3">
+                            <div class="col-md-6">
+                                <label class="form-label">Filter by Status</label>
+                                <select class="form-select" name="status">
+                                    <option value="all" {% if request.args.get('status', 'all') == 'all' %}selected{% endif %}>All Status</option>
+                                    <option value="pending" {% if request.args.get('status') == 'pending' %}selected{% endif %}>Pending</option>
+                                    <option value="approved" {% if request.args.get('status') == 'approved' %}selected{% endif %}>Approved</option>
+                                    <option value="rejected" {% if request.args.get('status') == 'rejected' %}selected{% endif %}>Rejected</option>
+                                    <option value="checked_in" {% if request.args.get('status') == 'checked_in' %}selected{% endif %}>Checked In</option>
+                                    <option value="checked_out" {% if request.args.get('status') == 'checked_out' %}selected{% endif %}>Checked Out</option>
+                                </select>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Filter by Type</label>
+                                <select class="form-select" name="type">
+                                    <option value="all" {% if request.args.get('type', 'all') == 'all' %}selected{% endif %}>All Types</option>
+                                    <option value="employee" {% if request.args.get('type') == 'employee' %}selected{% endif %}>Employee</option>
+                                    <option value="visitor" {% if request.args.get('type') == 'visitor' %}selected{% endif %}>Visitor</option>
+                                    <option value="student" {% if request.args.get('type') == 'student' %}selected{% endif %}>Student</option>
+                                </select>
+                            </div>
+                            <div class="col-12">
+                                <button type="submit" class="btn btn-primary">
+                                    <i class="fas fa-search"></i> Filter
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Passes Table -->
+        <div class="card">
+            <div class="card-body">
+                {% if passes.items %}
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead>
+                                <tr>
+                                    <th>Pass ID</th>
+                                    <th>Pass Code</th>
+                                    <th>User Name</th>
+                                    <th>Type</th>
+                                    <th>Status</th>
+                                    <th>Visit Date</th>
+                                    <th>Created</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for pass in passes.items %}
+                                <tr>
+                                    <td><strong>#{{ pass.id }}</strong></td>
+                                    <td>{{ pass.pass_code or '—' }}</td>
+                                    <td>{{ pass.user.full_name }}</td>
+                                    <td>
+                                        <span class="badge" style="background-color: {% if pass.pass_type == 'employee' %}#667eea{% elif pass.pass_type == 'visitor' %}#f5576c{% else %}#43e97b{% endif %}">
+                                            {{ pass.pass_type|capitalize }}
+                                        </span>
+                                    </td>
+                                    <td>
+                                        <span class="badge" style="background-color: {% if pass.status == 'pending' %}#ffc107{% elif pass.status == 'approved' %}#28a745{% elif pass.status == 'rejected' %}#dc3545{% elif pass.status == 'checked_in' %}#17a2b8{% else %}#6c757d{% endif %}">
+                                            {{ pass.status|capitalize }}
+                                        </span>
+                                    </td>
+                                    <td>{{ pass.visit_date.strftime('%Y-%m-%d') }}</td>
+                                    <td>{{ pass.created_at.strftime('%Y-%m-%d %H:%M') }}</td>
+                                    <td>
+                                        <div class="btn-group" role="group">
+                                            <a href="{{ url_for('admin.pass_details', pass_id=pass.id) }}" class="btn btn-sm btn-info" title="View Details">
+                                                <i class="fas fa-eye"></i>
+                                            </a>
+                                            {% if pass.status == 'pending' %}
+                                                <a href="{{ url_for('admin.approve_pass', pass_id=pass.id) }}" class="btn btn-sm btn-warning" title="Approve/Reject">
+                                                    <i class="fas fa-check"></i>
+                                                </a>
+                                            {% endif %}
+                                        </div>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    
+                    <!-- Pagination -->
+                    {% if passes.pages > 1 %}
+                    <nav aria-label="Page navigation">
+                        <ul class="pagination justify-content-center">
+                            {% if passes.has_prev %}
+                                <li class="page-item">
+                                    <a class="page-link" href="{{ url_for('admin.manage_passes', page=passes.prev_num) }}">Previous</a>
+                                </li>
+                            {% endif %}
+                            
+                            {% for page_num in passes.iter_pages() %}
+                                {% if page_num %}
+                                    {% if page_num == passes.page %}
+                                        <li class="page-item active">
+                                            <span class="page-link">{{ page_num }}</span>
+                                        </li>
+                                    {% else %}
+                                        <li class="page-item">
+                                            <a class="page-link" href="{{ url_for('admin.manage_passes', page=page_num) }}">{{ page_num }}</a>
+                                        </li>
+                                    {% endif %}
+                                {% endif %}
+                            {% endfor %}
+                            
+                            {% if passes.has_next %}
+                                <li class="page-item">
+                                    <a class="page-link" href="{{ url_for('admin.manage_passes', page=passes.next_num) }}">Next</a>
+                                </li>
+                            {% endif %}
+                        </ul>
+                    </nav>
+                    {% endif %}
+                {% else %}
+                    <div class="alert alert-info">
+                        <i class="fas fa-info-circle"></i> No passes found matching your criteria.
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

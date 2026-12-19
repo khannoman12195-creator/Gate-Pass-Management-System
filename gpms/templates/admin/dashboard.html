@@ -1,0 +1,291 @@
+{% extends "base.html" %}
+
+{% block title %}Admin Dashboard - GPMS{% endblock %}
+
+{% block content %}
+<div class="dashboard-container py-4">
+    <div class="container-fluid">
+        <div class="row mb-4">
+            <div class="col-12">
+                <h1 class="page-title">
+                    <i class="fas fa-chart-pie"></i> Admin Dashboard
+                </h1>
+            </div>
+        </div>
+        
+        <!-- Statistics Cards -->
+        <div class="row mb-4">
+            <div class="col-md-6 col-lg-3 mb-3">
+                <div class="stat-card primary">
+                    <div class="stat-icon">
+                        <i class="fas fa-ticket-alt"></i>
+                    </div>
+                    <div class="stat-content">
+                        <p class="stat-label">Total Passes Today</p>
+                        <h3 class="stat-value">{{ total_passes_today }}</h3>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-md-6 col-lg-3 mb-3">
+                <div class="stat-card warning">
+                    <div class="stat-icon">
+                        <i class="fas fa-hourglass-half"></i>
+                    </div>
+                    <div class="stat-content">
+                        <p class="stat-label">Pending Approvals</p>
+                        <h3 class="stat-value">{{ pending_passes }}</h3>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-md-6 col-lg-3 mb-3">
+                <div class="stat-card success">
+                    <div class="stat-icon">
+                        <i class="fas fa-sign-in-alt"></i>
+                    </div>
+                    <div class="stat-content">
+                        <p class="stat-label">Checked In Today</p>
+                        <h3 class="stat-value">{{ checked_in_today }}</h3>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-md-6 col-lg-3 mb-3">
+                <div class="stat-card danger">
+                    <div class="stat-icon">
+                        <i class="fas fa-times-circle"></i>
+                    </div>
+                    <div class="stat-content">
+                        <p class="stat-label">Rejected Passes</p>
+                        <h3 class="stat-value">{{ rejected_passes }}</h3>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- User Statistics -->
+        <div class="row mb-4">
+            <div class="col-lg-3 mb-3">
+                <div class="user-stat-card">
+                    <i class="fas fa-user-tie"></i>
+                    <h5>Total Employees</h5>
+                    <p class="h4">{{ total_users }}</p>
+                </div>
+            </div>
+            <div class="col-lg-3 mb-3">
+                <div class="user-stat-card">
+                    <i class="fas fa-user-secret"></i>
+                    <h5>Total Visitors</h5>
+                    <p class="h4">{{ visitors }}</p>
+                </div>
+            </div>
+            <div class="col-lg-3 mb-3">
+                <div class="user-stat-card">
+                    <i class="fas fa-graduation-cap"></i>
+                    <h5>Total Students</h5>
+                    <p class="h4">{{ students }}</p>
+                </div>
+            </div>
+            <div class="col-lg-3 mb-3">
+                <div class="user-stat-card">
+                    <i class="fas fa-users"></i>
+                    <h5>Currently Inside</h5>
+                    <p class="h4">{{ currently_inside|length }}</p>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Charts Row -->
+        <div class="row mb-4">
+            <div class="col-lg-8 mb-3">
+                <div class="card dashboard-card">
+                    <div class="card-header">
+                        <h5 class="mb-0">
+                            <i class="fas fa-chart-line"></i> Daily Pass Activity (Last 7 Days)
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        <canvas id="dailyChart"></canvas>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-lg-4 mb-3">
+                <div class="card dashboard-card">
+                    <div class="card-header">
+                        <h5 class="mb-0">
+                            <i class="fas fa-pie-chart"></i> Passes by Type
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        <canvas id="typeChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Recently Approved Passes -->
+        <div class="row">
+            <div class="col-lg-8 mb-3">
+                <div class="card dashboard-card">
+                    <div class="card-header">
+                        <h5 class="mb-0">
+                            <i class="fas fa-list"></i> Recently Approved Passes
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        {% if recent_passes %}
+                            <div class="table-responsive">
+                                <table class="table table-hover">
+                                    <thead>
+                                        <tr>
+                                            <th>Pass ID</th>
+                                            <th>User</th>
+                                            <th>Type</th>
+                                            <th>Date</th>
+                                            <th>Action</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        {% for pass in recent_passes %}
+                                        <tr>
+                                            <td>#{{ pass.id }}</td>
+                                            <td>{{ pass.user.full_name }}</td>
+                                            <td>
+                                                <span class="badge bg-info">{{ pass.pass_type|capitalize }}</span>
+                                            </td>
+                                            <td>{{ pass.approval_date.strftime('%Y-%m-%d %H:%M') }}</td>
+                                            <td>
+                                                <a href="{{ url_for('admin.pass_details', pass_id=pass.id) }}" class="btn btn-sm btn-primary">
+                                                    <i class="fas fa-eye"></i>
+                                                </a>
+                                            </td>
+                                        </tr>
+                                        {% endfor %}
+                                    </tbody>
+                                </table>
+                            </div>
+                        {% else %}
+                            <p class="text-muted mb-0">No recently approved passes.</p>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Currently Inside -->
+            <div class="col-lg-4 mb-3">
+                <div class="card dashboard-card">
+                    <div class="card-header">
+                        <h5 class="mb-0">
+                            <i class="fas fa-door-open"></i> Currently Inside
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        {% if currently_inside %}
+                            <div class="inside-list">
+                                {% for pass in currently_inside[:5] %}
+                                    <div class="inside-item">
+                                        <div class="inside-name">{{ pass.user.full_name }}</div>
+                                        <small class="inside-time">
+                                            <i class="fas fa-clock"></i> {{ pass.logs[0].check_in_time.strftime('%H:%M') if pass.logs else 'N/A' }}
+                                        </small>
+                                    </div>
+                                {% endfor %}
+                                {% if currently_inside|length > 5 %}
+                                    <small class="text-muted d-block mt-2">+{{ currently_inside|length - 5 }} more inside</small>
+                                {% endif %}
+                            </div>
+                        {% else %}
+                            <p class="text-muted mb-0">No one inside currently.</p>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Quick Actions -->
+        <div class="row mt-4">
+            <div class="col-12">
+                <div class="card dashboard-card">
+                    <div class="card-header">
+                        <h5 class="mb-0">
+                            <i class="fas fa-bolt"></i> Quick Actions
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="quick-actions">
+                            <a href="{{ url_for('admin.manage_passes') }}" class="quick-action-btn">
+                                <i class="fas fa-ticket-alt"></i>
+                                <span>Manage Passes</span>
+                            </a>
+                            <a href="{{ url_for('admin.manage_security') }}" class="quick-action-btn">
+                                <i class="fas fa-users-cog"></i>
+                                <span>Security Staff</span>
+                            </a>
+                            <a href="{{ url_for('admin.manage_users') }}" class="quick-action-btn">
+                                <i class="fas fa-users"></i>
+                                <span>Manage Users</span>
+                            </a>
+                            <a href="{{ url_for('admin.daily_report') }}" class="quick-action-btn">
+                                <i class="fas fa-file-alt"></i>
+                                <span>Daily Report</span>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+// Daily Chart
+fetch('{{ url_for("admin.api_pass_stats") }}')
+    .then(r => r.json())
+    .then(data => {
+        const ctx = document.getElementById('dailyChart').getContext('2d');
+        new Chart(ctx, {
+            type: 'line',
+            data: {
+                labels: data.map(d => d.date),
+                datasets: [{
+                    label: 'Passes',
+                    data: data.map(d => d.count),
+                    borderColor: '#667eea',
+                    backgroundColor: 'rgba(102, 126, 234, 0.1)',
+                    borderWidth: 2,
+                    tension: 0.4,
+                    fill: true
+                }]
+            },
+            options: {
+                responsive: true,
+                plugins: { legend: { display: false } },
+                scales: { y: { beginAtZero: true } }
+            }
+        });
+    });
+
+// Type Chart
+{% if pass_type_stats %}
+const typeCtx = document.getElementById('typeChart').getContext('2d');
+new Chart(typeCtx, {
+    type: 'doughnut',
+    data: {
+        labels: [{% for stat in pass_type_stats %}'{{ stat[0]|capitalize }}'{{ "," if not loop.last }}{% endfor %}],
+        datasets: [{
+            data: [{% for stat in pass_type_stats %}{{ stat[1] }}{{ "," if not loop.last }}{% endfor %}],
+            backgroundColor: ['#667eea', '#f5576c', '#43e97b'],
+            borderColor: '#fff',
+            borderWidth: 2
+        }]
+    },
+    options: {
+        responsive: true,
+        plugins: { legend: { position: 'bottom' } }
+    }
+});
+{% endif %}
+</script>
+{% endblock %}

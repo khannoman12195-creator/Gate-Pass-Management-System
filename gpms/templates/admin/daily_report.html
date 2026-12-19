@@ -1,0 +1,133 @@
+{% extends "base.html" %}
+
+{% block title %}Daily Report - GPMS{% endblock %}
+
+{% block content %}
+<div class="dashboard-container py-4">
+    <div class="container-fluid">
+        <div class="row mb-4">
+            <div class="col-md-8">
+                <h1 class="page-title">
+                    <i class="fas fa-file-alt"></i> Daily Report
+                </h1>
+            </div>
+            <div class="col-md-4">
+                <div class="input-group">
+                    <input type="date" class="form-control" id="reportDate" value="{{ report_date.strftime('%Y-%m-%d') }}">
+                    <button class="btn btn-primary" onclick="changeDate()">
+                        <i class="fas fa-search"></i> Load
+                    </button>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Statistics -->
+        <div class="row mb-4">
+            <div class="col-md-6 col-lg-3 mb-3">
+                <div class="stat-card primary">
+                    <div class="stat-icon">
+                        <i class="fas fa-ticket-alt"></i>
+                    </div>
+                    <div class="stat-content">
+                        <p class="stat-label">Total Passes</p>
+                        <h3 class="stat-value">{{ passes|length }}</h3>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-md-6 col-lg-3 mb-3">
+                <div class="stat-card success">
+                    <div class="stat-icon">
+                        <i class="fas fa-sign-in-alt"></i>
+                    </div>
+                    <div class="stat-content">
+                        <p class="stat-label">Checked In</p>
+                        <h3 class="stat-value">{{ checked_in }}</h3>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-md-6 col-lg-3 mb-3">
+                <div class="stat-card info">
+                    <div class="stat-icon">
+                        <i class="fas fa-sign-out-alt"></i>
+                    </div>
+                    <div class="stat-content">
+                        <p class="stat-label">Checked Out</p>
+                        <h3 class="stat-value">{{ checked_out }}</h3>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-md-6 col-lg-3 mb-3">
+                <div class="stat-card warning">
+                    <div class="stat-icon">
+                        <i class="fas fa-hourglass-half"></i>
+                    </div>
+                    <div class="stat-content">
+                        <p class="stat-label">Pending</p>
+                        <h3 class="stat-value">{{ pending }}</h3>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Passes Table -->
+        <div class="card mb-4">
+            <div class="card-header">
+                <h5 class="mb-0">All Passes for {{ report_date.strftime('%Y-%m-%d') }}</h5>
+            </div>
+            <div class="card-body">
+                {% if passes %}
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>User</th>
+                                    <th>Type</th>
+                                    <th>Status</th>
+                                    <th>Created Time</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for pass in passes %}
+                                <tr>
+                                    <td>#{{ pass.id }}</td>
+                                    <td>{{ pass.user.full_name }}</td>
+                                    <td><span class="badge bg-info">{{ pass.pass_type|capitalize }}</span></td>
+                                    <td>
+                                        <span class="badge" style="background-color: {% if pass.status == 'pending' %}#ffc107{% elif pass.status == 'approved' %}#28a745{% elif pass.status == 'rejected' %}#dc3545{% elif pass.status == 'checked_in' %}#17a2b8{% else %}#6c757d{% endif %}">
+                                            {{ pass.status|capitalize }}
+                                        </span>
+                                    </td>
+                                    <td>{{ pass.created_at.strftime('%H:%M:%S') }}</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                {% else %}
+                    <p class="text-muted">No passes on this date.</p>
+                {% endif %}
+            </div>
+        </div>
+        
+        <!-- Export -->
+        <div class="row">
+            <div class="col-12">
+                <a href="{{ url_for('admin.export_csv', start_date=report_date.strftime('%Y-%m-%d'), end_date=report_date.strftime('%Y-%m-%d')) }}" class="btn btn-success">
+                    <i class="fas fa-download"></i> Export to CSV
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+function changeDate() {
+    const date = document.getElementById('reportDate').value;
+    window.location.href = `{{ url_for('admin.daily_report') }}?date=${date}`;
+}
+</script>
+{% endblock %}

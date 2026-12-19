@@ -1,0 +1,171 @@
+{% extends "base.html" %}
+
+{% block title %}Login - GPMS{% endblock %}
+
+{% block content %}
+<div class="auth-container">
+    <div class="auth-card">
+        <div class="auth-header">
+            <i class="fas fa-shield-alt"></i>
+            <h1>GPMS</h1>
+            <p>Gate Pass Management System</p>
+        </div>
+        
+        <form method="POST" class="auth-form">
+            {{ form.hidden_tag() }}
+            
+            <div class="mb-3">
+                {{ form.email(class="form-control form-control-lg", placeholder="Email") }}
+                {% if form.email.errors %}
+                    <div class="invalid-feedback d-block">
+                        {% for error in form.email.errors %}{{ error }}{% endfor %}
+                    </div>
+                {% endif %}
+            </div>
+            
+            <div class="mb-4">
+                {{ form.password(class="form-control form-control-lg", placeholder="Password") }}
+                {% if form.password.errors %}
+                    <div class="invalid-feedback d-block">
+                        {% for error in form.password.errors %}{{ error }}{% endfor %}
+                    </div>
+                {% endif %}
+            </div>
+            
+            <button type="submit" class="btn btn-lg btn-primary w-100 btn-login">
+                <i class="fas fa-sign-in-alt"></i> Login
+            </button>
+        </form>
+        
+        <div class="auth-footer">
+            <p>Don't have an account? <a href="{{ url_for('auth.register') }}">Register here</a></p>
+        </div>
+        
+        <hr class="divider">
+        
+        <div class="demo-credentials">
+            <h6>Demo Credentials</h6>
+            <p class="small">
+                <strong>Admin:</strong> admin@gpms.com / admin123<br>
+                <strong>Security:</strong> Check admin panel<br>
+                <strong>User:</strong> Register new account
+            </p>
+        </div>
+    </div>
+</div>
+
+<style>
+.auth-container {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    padding: 20px;
+}
+
+.auth-card {
+    background: white;
+    border-radius: 15px;
+    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+    padding: 40px;
+    width: 100%;
+    max-width: 400px;
+    animation: slideIn 0.5s ease-out;
+}
+
+@keyframes slideIn {
+    from {
+        opacity: 0;
+        transform: translateY(30px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.auth-header {
+    text-align: center;
+    margin-bottom: 30px;
+}
+
+.auth-header i {
+    font-size: 3rem;
+    color: #667eea;
+}
+
+.auth-header h1 {
+    color: #333;
+    margin: 10px 0 5px;
+    font-weight: bold;
+}
+
+.auth-header p {
+    color: #999;
+    margin: 0;
+    font-size: 0.9rem;
+}
+
+.auth-form input {
+    border: 2px solid #e0e0e0;
+    transition: all 0.3s ease;
+}
+
+.auth-form input:focus {
+    border-color: #667eea;
+    box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+}
+
+.btn-login {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    border: none;
+    font-weight: bold;
+    transition: all 0.3s ease;
+}
+
+.btn-login:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 5px 20px rgba(102, 126, 234, 0.4);
+}
+
+.auth-footer {
+    text-align: center;
+    margin-top: 20px;
+}
+
+.auth-footer a {
+    color: #667eea;
+    text-decoration: none;
+    font-weight: bold;
+}
+
+.auth-footer a:hover {
+    text-decoration: underline;
+}
+
+.divider {
+    margin: 20px 0;
+    border-color: #e0e0e0;
+}
+
+.demo-credentials {
+    background: #f5f5f5;
+    padding: 15px;
+    border-radius: 8px;
+    font-size: 0.85rem;
+}
+
+.demo-credentials h6 {
+    margin-bottom: 10px;
+    color: #333;
+    font-weight: bold;
+}
+
+.demo-credentials p {
+    margin: 0;
+    color: #666;
+    line-height: 1.6;
+}
+</style>
+{% endblock %}

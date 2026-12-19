@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+
+{% block title %}Today's Logs - GPMS{% endblock %}
+
+{% block content %}
+<div class="dashboard-container py-4">
+    <div class="container-fluid">
+        <div class="row mb-4">
+            <div class="col-12">
+                <h1 class="page-title">
+                    <i class="fas fa-file-alt"></i> Today's Activity Logs
+                </h1>
+            </div>
+        </div>
+        
+        <div class="card">
+            <div class="card-body">
+                {% if passes %}
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead>
+                                <tr>
+                                    <th>Pass ID</th>
+                                    <th>Visitor Name</th>
+                                    <th>Check-In Time</th>
+                                    <th>Check-Out Time</th>
+                                    <th>Duration</th>
+                                    <th>Remarks</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for pass in passes %}
+                                <tr>
+                                    <td><strong>#{{ pass.id }}</strong></td>
+                                    <td>{{ pass.user.full_name }}</td>
+                                    <td>
+                                        {% if pass.check_in_time %}
+                                            {{ pass.check_in_time.strftime('%H:%M:%S') }}
+                                        {% else %}
+                                            -
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        {% if pass.check_out_time %}
+                                            {{ pass.check_out_time.strftime('%H:%M:%S') }}
+                                        {% else %}
+                                            <span class="badge bg-warning">Pending</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        {% if pass.check_in_time and pass.check_out_time %}
+                                            {% set duration = pass.check_out_time - pass.check_in_time %}
+                                            {{ (duration.total_seconds() // 3600) }}h 
+                                            {{ ((duration.total_seconds() % 3600) // 60) }}m
+                                        {% else %}
+                                            -
+                                        {% endif %}
+                                    </td>
+                                    <td>-</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    
+                    <!-- (No pagination for today logs view) -->
+                {% else %}
+                    <div class="alert alert-info">
+                        <i class="fas fa-info-circle"></i> No logs for today yet.
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

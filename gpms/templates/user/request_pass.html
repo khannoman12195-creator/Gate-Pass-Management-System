@@ -1,0 +1,123 @@
+{% extends "base.html" %}
+
+{% block title %}Request Pass - GPMS{% endblock %}
+
+{% block content %}
+<div class="dashboard-container py-4">
+    <div class="container-fluid">
+        <div class="row mb-4">
+            <div class="col-12">
+                <h1 class="page-title">
+                    <i class="fas fa-plus-circle"></i> Request New Gate Pass
+                </h1>
+            </div>
+        </div>
+        
+        <div class="row justify-content-center">
+            <div class="col-lg-8">
+                <div class="card">
+                    <div class="card-header bg-primary text-white">
+                        <h5 class="mb-0">Gate Pass Application Form</h5>
+                    </div>
+                    <div class="card-body">
+                        <form method="POST">
+                            {{ form.hidden_tag() }}
+                            
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <label class="form-label fw-bold">Pass Type</label>
+                                    {{ form.pass_type(class="form-select form-select-lg") }}
+                                    {% if form.pass_type.errors %}
+                                        <small class="text-danger">{% for error in form.pass_type.errors %}{{ error }}{% endfor %}</small>
+                                    {% endif %}
+                                </div>
+                                
+                                <div class="col-md-6 mb-3">
+                                    <label class="form-label fw-bold">Visit Date</label>
+                                    {{ form.visit_date(class="form-control form-control-lg", type="date") }}
+                                    {% if form.visit_date.errors %}
+                                        <small class="text-danger">{% for error in form.visit_date.errors %}{{ error }}{% endfor %}</small>
+                                    {% endif %}
+                                </div>
+                            </div>
+                            
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <label class="form-label fw-bold">Expected Check-In Time</label>
+                                    {{ form.expected_in(class="form-control form-control-lg", type="time") }}
+                                    {% if form.expected_in.errors %}
+                                        <small class="text-danger">{% for error in form.expected_in.errors %}{{ error }}{% endfor %}</small>
+                                    {% endif %}
+                                </div>
+                                
+                                <div class="col-md-6 mb-3">
+                                    <label class="form-label fw-bold">Expected Check-Out Time</label>
+                                    {{ form.expected_out(class="form-control form-control-lg", type="time") }}
+                                    {% if form.expected_out.errors %}
+                                        <small class="text-danger">{% for error in form.expected_out.errors %}{{ error }}{% endfor %}</small>
+                                    {% endif %}
+                                </div>
+                            </div>
+                            
+                            <div class="mb-3">
+                                <label class="form-label fw-bold">Purpose of Visit</label>
+                                {{ form.purpose(class="form-control form-control-lg", rows=5, placeholder="Describe the purpose of your visit in detail...") }}
+                                {% if form.purpose.errors %}
+                                    <small class="text-danger">{% for error in form.purpose.errors %}{{ error }}{% endfor %}</small>
+                                {% endif %}
+                                <small class="text-muted d-block mt-2">Minimum 10 characters required</small>
+                            </div>
+                            
+                            <div class="d-grid gap-2">
+                                <button type="submit" class="btn btn-lg btn-primary">
+                                    <i class="fas fa-paper-plane"></i> Submit Pass Request
+                                </button>
+                                <a href="{{ url_for('user.user_dashboard') }}" class="btn btn-outline-secondary">
+                                    <i class="fas fa-arrow-left"></i> Cancel
+                                </a>
+                            </div>
+                        </form>
+                        
+                        <hr class="my-4">
+                        
+                        <div class="info-box">
+                            <h6><i class="fas fa-lightbulb"></i> Tips for Approval</h6>
+                            <ul class="mb-0">
+                                <li>Provide clear and specific purpose for visit</li>
+                                <li>Ensure dates are accurate</li>
+                                <li>Allow sufficient time between check-in and check-out</li>
+                                <li>Admin will review within 24 hours</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.info-box {
+    background: #f0f7ff;
+    padding: 20px;
+    border-radius: 8px;
+    border-left: 4px solid #667eea;
+}
+
+.info-box h6 {
+    color: #667eea;
+    margin-bottom: 15px;
+    font-weight: bold;
+}
+
+.info-box ul {
+    list-style-position: inside;
+    color: #333;
+    line-height: 1.8;
+}
+
+.info-box li {
+    margin-bottom: 8px;
+}
+</style>
+{% endblock %}

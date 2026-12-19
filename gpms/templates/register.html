@@ -1,0 +1,146 @@
+{% extends "base.html" %}
+
+{% block title %}Register - GPMS{% endblock %}
+
+{% block content %}
+<div class="auth-container">
+    <div class="auth-card">
+        <div class="auth-header">
+            <h1>Register Account</h1>
+            <p>Create your GPMS account</p>
+        </div>
+        
+        <form method="POST" class="auth-form">
+            {{ form.hidden_tag() }}
+            
+            <div class="mb-2">
+                {{ form.name(class="form-control", placeholder="Full Name") }}
+                {% if form.name.errors %}
+                    <small class="text-danger">{% for error in form.name.errors %}{{ error }}{% endfor %}</small>
+                {% endif %}
+            </div>
+            
+            <div class="mb-2">
+                {{ form.email(class="form-control", placeholder="Email") }}
+                {% if form.email.errors %}
+                    <small class="text-danger">{% for error in form.email.errors %}{{ error }}{% endfor %}</small>
+                {% endif %}
+            </div>
+            
+            <div class="mb-2">
+                {{ form.phone(class="form-control", placeholder="Phone Number") }}
+                {% if form.phone.errors %}
+                    <small class="text-danger">{% for error in form.phone.errors %}{{ error }}{% endfor %}</small>
+                {% endif %}
+            </div>
+            
+            <div class="mb-2">
+                {{ form.department_id(class="form-control") }}
+            </div>
+            
+            <div class="mb-2">
+                {{ form.pass_type(class="form-control") }}
+                {% if form.pass_type.errors %}
+                    <small class="text-danger">{% for error in form.pass_type.errors %}{{ error }}{% endfor %}</small>
+                {% endif %}
+            </div>
+            
+            <div class="mb-2">
+                {{ form.password(class="form-control", placeholder="Password (min 6 chars)") }}
+                {% if form.password.errors %}
+                    <small class="text-danger">{% for error in form.password.errors %}{{ error }}{% endfor %}</small>
+                {% endif %}
+            </div>
+            
+            <div class="mb-4">
+                {{ form.confirm_password(class="form-control", placeholder="Confirm Password") }}
+                {% if form.confirm_password.errors %}
+                    <small class="text-danger">{% for error in form.confirm_password.errors %}{{ error }}{% endfor %}</small>
+                {% endif %}
+            </div>
+            
+            <button type="submit" class="btn btn-lg btn-primary w-100">Register</button>
+        </form>
+        
+        <div class="auth-footer">
+            <p>Already have an account? <a href="{{ url_for('auth.login') }}">Login here</a></p>
+        </div>
+    </div>
+</div>
+
+<style>
+.auth-container {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    padding: 20px;
+}
+
+.auth-card {
+    background: white;
+    border-radius: 15px;
+    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+    padding: 40px;
+    width: 100%;
+    max-width: 450px;
+    animation: slideIn 0.5s ease-out;
+}
+
+@keyframes slideIn {
+    from {
+        opacity: 0;
+        transform: translateY(30px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.auth-header {
+    text-align: center;
+    margin-bottom: 25px;
+}
+
+.auth-header h1 {
+    color: #333;
+    font-weight: bold;
+}
+
+.auth-header p {
+    color: #999;
+    margin: 5px 0 0;
+}
+
+.auth-form input,
+.auth-form select {
+    border: 2px solid #e0e0e0;
+    transition: all 0.3s ease;
+    margin-bottom: 10px;
+}
+
+.auth-form input:focus,
+.auth-form select:focus {
+    border-color: #667eea;
+    box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+}
+
+.btn-primary {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    border: none;
+    font-weight: bold;
+}
+
+.auth-footer {
+    text-align: center;
+    margin-top: 20px;
+}
+
+.auth-footer a {
+    color: #667eea;
+    text-decoration: none;
+}
+</style>
+{% endblock %}
